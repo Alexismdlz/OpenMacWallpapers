@@ -72,17 +72,6 @@
      "id": "macos-tahoe-tahoe",
      "nom": "Tahoe",
      "variantes": {
-      "clair": {
-       "apercu": "macos-tahoe-tahoe.jpg",
-       "sources": [
-        {
-         "f": "01 macOS Tahoe/Tahoe-Light.jpg",
-         "w": 6016,
-         "h": 6016,
-         "o": 8593271
-        }
-       ]
-      },
       "sombre": {
        "apercu": "macos-tahoe-tahoe-sombre.jpg",
        "sources": [
@@ -91,6 +80,17 @@
          "w": 6016,
          "h": 6016,
          "o": 8082071
+        }
+       ]
+      },
+      "clair": {
+       "apercu": "macos-tahoe-tahoe.jpg",
+       "sources": [
+        {
+         "f": "01 macOS Tahoe/Tahoe-Light.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 8593271
         }
        ]
       }
@@ -133,17 +133,6 @@
      "id": "macos-sequoia-sequoia",
      "nom": "Sequoia",
      "variantes": {
-      "clair": {
-       "apercu": "macos-sequoia-sequoia.jpg",
-       "sources": [
-        {
-         "f": "02 macOS Sequoia/Sequoia-Light.png",
-         "w": 6400,
-         "h": 3552,
-         "o": 16772308
-        }
-       ]
-      },
       "sombre": {
        "apercu": "macos-sequoia-sequoia-sombre.jpg",
        "sources": [
@@ -152,6 +141,17 @@
          "w": 6400,
          "h": 3552,
          "o": 17132876
+        }
+       ]
+      },
+      "clair": {
+       "apercu": "macos-sequoia-sequoia.jpg",
+       "sources": [
+        {
+         "f": "02 macOS Sequoia/Sequoia-Light.png",
+         "w": 6400,
+         "h": 3552,
+         "o": 16772308
         }
        ]
       }
@@ -266,17 +266,6 @@
      "id": "macos-monterey-monterey",
      "nom": "Monterey",
      "variantes": {
-      "sombre": {
-       "apercu": "macos-monterey-monterey-sombre.jpg",
-       "sources": [
-        {
-         "f": "05 macOS Monterey/Monterey-Dark.jpg",
-         "w": 6016,
-         "h": 6016,
-         "o": 22084750
-        }
-       ]
-      },
       "clair": {
        "apercu": "macos-monterey-monterey.jpg",
        "sources": [
@@ -285,6 +274,17 @@
          "w": 6016,
          "h": 6016,
          "o": 17083537
+        }
+       ]
+      },
+      "sombre": {
+       "apercu": "macos-monterey-monterey-sombre.jpg",
+       "sources": [
+        {
+         "f": "05 macOS Monterey/Monterey-Dark.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 22084750
         }
        ]
       }
@@ -327,17 +327,6 @@
      "id": "macos-big-sur-big-sur-beach",
      "nom": "Big Sur Beach",
      "variantes": {
-      "clair": {
-       "apercu": "macos-big-sur-big-sur-beach.jpg",
-       "sources": [
-        {
-         "f": "06 macOS Big Sur/Big Sur Beach-Light.jpg",
-         "w": 6016,
-         "h": 6016,
-         "o": 10891689
-        }
-       ]
-      },
       "sombre": {
        "apercu": "macos-big-sur-big-sur-beach-sombre.jpg",
        "sources": [
@@ -346,6 +335,17 @@
          "w": 6016,
          "h": 6016,
          "o": 5880579
+        }
+       ]
+      },
+      "clair": {
+       "apercu": "macos-big-sur-big-sur-beach.jpg",
+       "sources": [
+        {
+         "f": "06 macOS Big Sur/Big Sur Beach-Light.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 10891689
         }
        ]
       }
@@ -360,17 +360,6 @@
      "id": "macos-catalina-catalina",
      "nom": "Catalina",
      "variantes": {
-      "sombre": {
-       "apercu": "macos-catalina-catalina-sombre.jpg",
-       "sources": [
-        {
-         "f": "07 macOS Catalina/Catalina-Dark.jpg",
-         "w": 6016,
-         "h": 6016,
-         "o": 35839026
-        }
-       ]
-      },
       "clair": {
        "apercu": "macos-catalina-catalina.jpg",
        "sources": [
@@ -379,6 +368,17 @@
          "w": 6016,
          "h": 6016,
          "o": 31740259
+        }
+       ]
+      },
+      "sombre": {
+       "apercu": "macos-catalina-catalina-sombre.jpg",
+       "sources": [
+        {
+         "f": "07 macOS Catalina/Catalina-Dark.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 35839026
         }
        ]
       }
@@ -393,17 +393,6 @@
      "id": "macos-mojave-mojave",
      "nom": "Mojave",
      "variantes": {
-      "clair": {
-       "apercu": "macos-mojave-mojave.jpg",
-       "sources": [
-        {
-         "f": "08 macOS Mojave/Mojave-Light.jpg",
-         "w": 6016,
-         "h": 3384,
-         "o": 17611901
-        }
-       ]
-      },
       "sombre": {
        "apercu": "macos-mojave-mojave-sombre.jpg",
        "sources": [
@@ -412,6 +401,17 @@
          "w": 6016,
          "h": 3384,
          "o": 17235975
+        }
+       ]
+      },
+      "clair": {
+       "apercu": "macos-mojave-mojave.jpg",
+       "sources": [
+        {
+         "f": "08 macOS Mojave/Mojave-Light.jpg",
+         "w": 6016,
+         "h": 3384,
+         "o": 17611901
         }
        ]
       }
@@ -600,17 +600,6 @@
      "id": "macbook-pro-macbook-pro-blue",
      "nom": "MacBook Pro Blue",
      "variantes": {
-      "sombre": {
-       "apercu": "macbook-pro-macbook-pro-blue-sombre.jpg",
-       "sources": [
-        {
-         "f": "12 MacBook Pro/MacBook Pro Blue-Dark.jpg",
-         "w": 6016,
-         "h": 5468,
-         "o": 1558058
-        }
-       ]
-      },
       "clair": {
        "apercu": "macbook-pro-macbook-pro-blue.jpg",
        "sources": [
@@ -619,6 +608,17 @@
          "w": 6016,
          "h": 6016,
          "o": 1084190
+        }
+       ]
+      },
+      "sombre": {
+       "apercu": "macbook-pro-macbook-pro-blue-sombre.jpg",
+       "sources": [
+        {
+         "f": "12 MacBook Pro/MacBook Pro Blue-Dark.jpg",
+         "w": 6016,
+         "h": 5468,
+         "o": 1558058
         }
        ]
       }
@@ -645,17 +645,6 @@
      "id": "macbook-pro-macbook-pro-red",
      "nom": "MacBook Pro Red",
      "variantes": {
-      "sombre": {
-       "apercu": "macbook-pro-macbook-pro-red-sombre.jpg",
-       "sources": [
-        {
-         "f": "12 MacBook Pro/MacBook Pro Red-Dark.jpg",
-         "w": 6016,
-         "h": 6016,
-         "o": 1983948
-        }
-       ]
-      },
       "clair": {
        "apercu": "macbook-pro-macbook-pro-red.jpg",
        "sources": [
@@ -664,6 +653,17 @@
          "w": 2560,
          "h": 2560,
          "o": 195190
+        }
+       ]
+      },
+      "sombre": {
+       "apercu": "macbook-pro-macbook-pro-red-sombre.jpg",
+       "sources": [
+        {
+         "f": "12 MacBook Pro/MacBook Pro Red-Dark.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 1983948
         }
        ]
       }
