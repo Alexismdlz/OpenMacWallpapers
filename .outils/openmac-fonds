@@ -1,0 +1,391 @@
+#!/usr/bin/env python3
+"""openmac-fonds — la collection de fonds d'écran d'OpenMac (Réglages › Fond d'écran), lue dans un dépôt GitHub.
+
+Côté machine :
+    openmac-fonds catalogue [--frais]   la collection (une ligne JSON), avec les chemins locaux des aperçus ;
+                                        catalogue et aperçus gardés en cache, relus au plus toutes les 6 h
+    openmac-fonds obtenir ID            télécharge le fond ID (ses deux variantes s'il est en clair et en sombre),
+                                        à la définition de l'écran ; une ligne JSON par étape :
+                                            {"p": 0.42, "msg": "12 Mo sur 30"}   progression
+                                            {"fait": true, "chemin": "…"}       fini : le fichier à appliquer
+                                            {"ok": false, "erreur": "…"}         échec
+    openmac-fonds nettoyer CHEMIN       supprime les fonds de la collection téléchargés, sauf celui qui contient
+                                        CHEMIN (le fond affiché) : un seul fond de la collection reste sur le disque
+    openmac-fonds ecran                 la définition retenue (le plus grand écran branché)
+
+Côté dépôt des fonds :
+    openmac-fonds fabriquer DOSSIER     dans une copie du dépôt : écrit collection.json et apercus.tar à sa racine
+
+Le dépôt (par défaut Alexismdlz/openmac-fonds, ou {"depot": "compte/nom", "branche": "main"} dans
+~/.config/openmac/fonds.json) est rangé ainsi :
+    « 01 macOS Tahoe/Tahoe-Light.png »    un dossier = une section ; le nombre devant fixe l'ordre et n'est pas affiché
+    « …-Light / -Dark » (« -Day / -Night ») une paire clair / sombre (Automatique, Clair, Sombre, Selon l'heure)
+    « …-5K / -6K »                         plusieurs définitions du même fond : la machine prend la plus petite
+                                           qui couvre son écran
+Un dépôt privé se lit avec le jeton des mises à jour (~/.config/openmac/jeton-maj), qui doit aussi y avoir accès.
+Chaque fond va dans ~/.local/share/openmac/fonds/ID/, nommé « Nom-Light.jpg » / « Nom-Dark.jpg » pour que la barre
+reconnaisse la paire.
+"""
+import hashlib, io, json, os, re, shutil, subprocess, sys, tarfile, time, unicodedata
+import urllib.error, urllib.parse, urllib.request
+
+HOME = os.path.expanduser("~")
+FONDS = os.path.join(HOME, ".local/share/openmac/fonds")
+CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.join(HOME, ".cache"), "openmac/fonds")
+API = os.environ.get("OPENMAC_FONDS_API", "https://api.github.com")      # autre adresse : essais sans Internet
+UA = "OpenMac-Fonds/1.0"
+IMAGES = (".jpg", ".jpeg", ".png", ".webp")
+SOMBRE = {"dark", "night", "sombre", "nuit"}
+CLAIR = {"light", "day", "clair", "jour"}
+DEFINITION = re.compile(r"[-_ ]?(\d{1,2})k$", re.I)
+
+
+def dire(**o):
+    print(json.dumps(o, ensure_ascii=False), flush=True)
+
+
+# ═════════════ le dépôt et le jeton ═════════════
+def reglage_fonds():
+    d = {"depot": "Alexismdlz/openmac-fonds", "branche": "main"}
+    try:
+        with open(os.path.join(HOME, ".config/openmac/fonds.json")) as f:
+            d.update({k: v for k, v in json.load(f).items() if k in d and v})
+    except (OSError, ValueError, AttributeError):
+        pass
+    d["depot"] = os.environ.get("OPENMAC_FONDS_DEPOT", d["depot"])
+    return d
+
+
+def jeton():
+    """Le jeton du canal des mises à jour (openmac-update), s'il y en a un : il ouvre aussi un dépôt de fonds privé."""
+    if os.environ.get("OPENMAC_JETON"):
+        return os.environ["OPENMAC_JETON"]
+    for f in (os.path.join(HOME, ".config/openmac/maj.json"), "/etc/openmac/maj.json"):
+        try:
+            with open(f) as h:
+                j = json.load(h).get("jeton")
+                if j:
+                    return j
+        except (OSError, ValueError, AttributeError):
+            pass
+    try:
+        with open(os.path.join(HOME, ".config/openmac/jeton-maj")) as h:
+            return h.read().strip() or None
+    except OSError:
+        return None
+
+
+class _SansJetonAilleurs(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        n = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if n is not None and urllib.parse.urlparse(newurl).hostname != urllib.parse.urlparse(API).hostname:
+            n.remove_header("Authorization")
+        return n
+
+
+def ouvrir(chemin, timeout=60):
+    """Un fichier du dépôt, brut (l'API « contents » accepte jusqu'à 100 Mo par fichier)."""
+    r = reglage_fonds()
+    url = "%s/repos/%s/contents/%s?ref=%s" % (API, r["depot"], urllib.parse.quote(chemin), urllib.parse.quote(r["branche"]))
+    h = {"User-Agent": UA, "Accept": "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28"}
+    j = jeton()
+    if j:
+        h["Authorization"] = "Bearer " + j
+    return urllib.request.build_opener(_SansJetonAilleurs).open(urllib.request.Request(url, headers=h), timeout=timeout)
+
+
+# ═════════════ le catalogue (cache local) ═════════════
+def catalogue(frais=False):
+    """Le catalogue du dépôt, gardé en cache 6 h ; hors ligne, la dernière copie. Les aperçus suivent (une archive)."""
+    os.makedirs(CACHE, exist_ok=True)
+    fc = os.path.join(CACHE, "collection.json")
+    cat = None
+    if not frais and os.path.isfile(fc) and time.time() - os.path.getmtime(fc) < 6 * 3600:
+        with open(fc, encoding="utf-8") as f:
+            cat = json.load(f)
+    if cat is None:
+        try:
+            with ouvrir("collection.json", 30) as r:
+                cat = json.loads(r.read().decode("utf-8"))
+            with open(fc + ".tmp", "w", encoding="utf-8") as f:
+                json.dump(cat, f, ensure_ascii=False)
+            os.replace(fc + ".tmp", fc)
+        except Exception:
+            if not os.path.isfile(fc):
+                raise
+            with open(fc, encoding="utf-8") as f:              # hors ligne : la dernière copie
+                cat = json.load(f)
+    apercus(cat)
+    return cat
+
+
+def apercus(cat):
+    """Les aperçus, en une seule archive (pas une requête par image : l'API limite à 60 par heure sans jeton)."""
+    d = os.path.join(CACHE, "apercus")
+    voulu = cat.get("apercus_empreinte", "")
+    try:
+        with open(os.path.join(d, ".empreinte")) as f:
+            if voulu and f.read().strip() == voulu:
+                return
+    except OSError:
+        pass
+    try:
+        with ouvrir("apercus.tar", 60) as r:
+            brut = r.read()
+    except Exception:
+        if os.path.isdir(d):
+            return                                                 # hors ligne : les anciens aperçus
+        raise
+    neuf = d + ".neuf"
+    shutil.rmtree(neuf, ignore_errors=True)
+    os.makedirs(neuf)
+    with tarfile.open(fileobj=io.BytesIO(brut)) as t:
+        t.extractall(neuf, filter="data")
+    with open(os.path.join(neuf, ".empreinte"), "w") as f:
+        f.write(voulu)
+    shutil.rmtree(d, ignore_errors=True)
+    os.replace(neuf, d)
+
+
+def vue(cat):
+    """Ce que montre Réglages : sections, fonds, chemins locaux des aperçus, et les fonds téléchargés."""
+    d = os.path.join(CACHE, "apercus")
+    out = []
+    for sec in cat.get("sections", []):
+        fonds = []
+        for fd in sec["fonds"]:
+            v = fd["variantes"]
+            premier = v.get("clair") or v.get("unique") or next(iter(v.values()))
+            fonds.append({"id": fd["id"], "nom": fd["nom"], "paire": "clair" in v and "sombre" in v,
+                          "apercu": os.path.join(d, premier["apercu"]),
+                          "apercuSombre": os.path.join(d, v["sombre"]["apercu"]) if "sombre" in v else ""})
+        out.append({"titre": sec["titre"], "fonds": fonds})
+    present = sorted(x for x in os.listdir(FONDS) if os.path.isdir(os.path.join(FONDS, x))) if os.path.isdir(FONDS) else []
+    return {"ok": True, "sections": out, "dossier": FONDS, "telecharges": present}
+
+
+# ═════════════ obtenir un fond ═════════════
+def ecran():
+    """(largeur, hauteur) en pixels réels du plus grand écran branché ; 3840×2160 si on ne sait pas."""
+    try:
+        p = subprocess.run(["hyprctl", "monitors", "-j"], capture_output=True, text=True, timeout=5)
+        w = h = 0
+        for m in json.loads(p.stdout or "[]"):
+            mw, mh = int(m.get("width", 0)), int(m.get("height", 0))
+            if int(m.get("transform", 0)) % 2 == 1:      # écran tourné d'un quart de tour
+                mw, mh = mh, mw
+            if mw * mh > w * h:
+                w, h = mw, mh
+        if w and h:
+            return w, h
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        pass
+    return 3840, 2160
+
+
+def choisir(sources, W, H):
+    """La plus petite source qui couvre tout l'écran (pas de 6K pour un écran 1080p), sinon la plus grande."""
+    for s in sorted(sources, key=lambda s: s["w"] * s["h"]):
+        if s["w"] >= W and s["h"] >= H:
+            return s
+    return max(sources, key=lambda s: s["w"] * s["h"])
+
+
+def trouver(cat, fid):
+    for sec in cat["sections"]:
+        for fd in sec["fonds"]:
+            if fd["id"] == fid:
+                return fd
+    raise RuntimeError("ce fond n'est plus dans la collection")
+
+
+def nom_fichier(fd, v):
+    n = re.sub(r"-+", "-", "".join(c if c.isalnum() else "-" for c in fd["nom"])).strip("-") or "Fond"
+    return n + {"clair": "-Light", "sombre": "-Dark"}.get(v, "") + ".jpg"
+
+
+def obtenir(fid):
+    cat = catalogue()
+    fd = trouver(cat, fid)
+    W, H = ecran()
+    dest = os.path.join(FONDS, fid)
+    ordre = [v for v in ("clair", "unique", "sombre") if v in fd["variantes"]]
+    finaux = {v: os.path.join(dest, nom_fichier(fd, v)) for v in ordre}
+    if all(os.path.isfile(p) for p in finaux.values()):           # déjà là : rien à télécharger
+        dire(fait=True, chemin=finaux[ordre[0]], chemins=list(finaux.values()))
+        return
+    a_faire = [(v, choisir(fd["variantes"][v]["sources"], W, H)) for v in ordre]
+    total = sum(s["o"] for _, s in a_faire) or 1
+    os.makedirs(dest, exist_ok=True)
+    try:
+        fait, debut, dernier = 0, time.time(), 0.0
+        for v, s in a_faire:
+            brut = os.path.join(dest, ".telechargement-" + v)
+            with ouvrir(s["f"], 120) as r, open(brut, "wb") as out:
+                while True:
+                    b = r.read(1 << 18)
+                    if not b:
+                        break
+                    out.write(b)
+                    fait += len(b)
+                    if time.time() - dernier > 0.25:
+                        dernier = time.time()
+                        el = dernier - debut
+                        msg = "%.0f Mo sur %.0f" % (fait / 1e6, total / 1e6)
+                        if el > 1.5 and fait:
+                            msg += " · %.1f Mo/s" % (fait / el / 1e6)
+                        dire(p=round(0.9 * min(1, fait / total), 3), msg=msg)
+            dire(p=round(0.9 * min(1, fait / total), 3), msg="Mise à la taille de l'écran…")
+            mettre_a_lechelle(brut, finaux[v], W, H)
+            os.remove(brut)
+    except BaseException:
+        shutil.rmtree(dest, ignore_errors=True)       # interrompu ou en échec : rien de partiel ne reste
+        raise
+    dire(p=1, msg="")
+    dire(fait=True, chemin=finaux[ordre[0]], chemins=list(finaux.values()))
+
+
+def mettre_a_lechelle(src, dst, W, H):
+    """Réduit l'image pour qu'elle couvre juste l'écran (sans la recadrer : le gestionnaire de fond s'en charge),
+    en JPEG : un fond 6K de 50 Mo en PNG devient quelques centaines de Ko."""
+    from PIL import Image
+    Image.MAX_IMAGE_PIXELS = 200_000_000
+    with Image.open(src) as im:
+        im = im.convert("RGB")
+        k = max(W / im.width, H / im.height)
+        if k < 1:
+            im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+        im.save(dst + ".tmp", "JPEG", quality=92, optimize=True, progressive=True)
+    os.replace(dst + ".tmp", dst)
+
+
+def nettoyer(actuel):
+    """Garde seulement le fond de la collection qui contient le fichier affiché ; supprime les autres."""
+    if not os.path.isdir(FONDS):
+        return
+    actuel = os.path.realpath(actuel) if actuel else ""
+    for d in os.listdir(FONDS):
+        p = os.path.join(FONDS, d)
+        if os.path.isdir(p) and not (actuel and (actuel + "/").startswith(os.path.realpath(p) + "/")):
+            shutil.rmtree(p, ignore_errors=True)
+
+
+# ═════════════ fabriquer le catalogue (dans le dépôt des fonds) ═════════════
+def slug(t):
+    t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")
+
+
+def cle_naturelle(t):
+    return [int(x) if x.isdigit() else x.lower() for x in re.split(r"(\d+)", t)]
+
+
+def analyser_nom(fichier):
+    """« Tahoe Beach-Day-6K.png » → (« Tahoe Beach », « clair ») ; la définition (-6K) est ignorée."""
+    n = os.path.splitext(fichier)[0].strip()
+    n = DEFINITION.sub("", n).strip(" -_")
+    morceaux = re.split(r"[-_]", n)
+    v = "unique"
+    if len(morceaux) > 1 and morceaux[-1].strip().lower() in SOMBRE:
+        v, morceaux = "sombre", morceaux[:-1]
+    elif len(morceaux) > 1 and morceaux[-1].strip().lower() in CLAIR:
+        v, morceaux = "clair", morceaux[:-1]
+    nom = " ".join(m.strip() for m in morceaux if m.strip())
+    return nom or n, v
+
+
+def fabriquer(racine):
+    from PIL import Image
+    Image.MAX_IMAGE_PIXELS = 200_000_000
+    racine = os.path.abspath(racine)
+    tmp = os.path.join(racine, ".apercus-tmp")
+    shutil.rmtree(tmp, ignore_errors=True)
+    os.makedirs(tmp)
+    sections = []
+    dossiers = [d for d in os.listdir(racine) if os.path.isdir(os.path.join(racine, d)) and not d.startswith(".")]
+    for dossier in sorted(dossiers, key=cle_naturelle):
+        titre = re.sub(r"^\d+\s*[-.]?\s*", "", dossier).strip() or dossier
+        fonds, ordre = {}, []
+        for base, _, fichiers in os.walk(os.path.join(racine, dossier)):
+            for f in fichiers:
+                if not f.lower().endswith(IMAGES) or f.startswith("."):
+                    continue
+                rel = os.path.relpath(os.path.join(base, f), racine)
+                nom, v = analyser_nom(f)
+                with Image.open(os.path.join(racine, rel)) as im:
+                    w, h = im.size
+                if nom not in fonds:
+                    fonds[nom] = {"nom": nom, "variantes": {}}
+                    ordre.append(nom)
+                fonds[nom]["variantes"].setdefault(v, []).append(
+                    {"f": rel.replace(os.sep, "/"), "w": w, "h": h, "o": os.path.getsize(os.path.join(racine, rel))})
+        sec = {"titre": titre, "fonds": []}
+        for nom in sorted(ordre, key=cle_naturelle):
+            vs = fonds[nom]["variantes"]
+            if "unique" not in vs and len(vs) == 1:        # « -Light » sans « -Dark » : un fond simple
+                vs = {"unique": next(iter(vs.values()))}
+            fid = slug(titre + "-" + nom)
+            item = {"id": fid, "nom": nom, "variantes": {}}
+            for v, srcs in vs.items():
+                srcs.sort(key=lambda s: s["w"] * s["h"])
+                ap = fid + ("-sombre" if v == "sombre" else "") + ".jpg"
+                with Image.open(os.path.join(racine, srcs[0]["f"])) as im:
+                    im = im.convert("RGB")
+                    im.thumbnail((320, max(1, 320 * im.height // im.width)), Image.LANCZOS)
+                    im.save(os.path.join(tmp, ap), "JPEG", quality=80, optimize=True, progressive=True)
+                item["variantes"][v] = {"apercu": ap, "sources": srcs}
+            sec["fonds"].append(item)
+            print("  %-40s %s" % (fid, ", ".join("%s:%d" % (v, len(x["sources"])) for v, x in item["variantes"].items())))
+        if sec["fonds"]:
+            sections.append(sec)
+    # les aperçus en une archive au contenu stable (mêmes images → même empreinte → pas de retéléchargement)
+    tar = os.path.join(racine, "apercus.tar")
+    with tarfile.open(tar + ".tmp", "w", format=tarfile.PAX_FORMAT) as t:
+        for f in sorted(os.listdir(tmp)):
+            ti = t.gettarinfo(os.path.join(tmp, f), arcname=f)
+            ti.mtime, ti.uid, ti.gid, ti.uname, ti.gname = 0, 0, 0, "", ""
+            with open(os.path.join(tmp, f), "rb") as h:
+                t.addfile(ti, h)
+    os.replace(tar + ".tmp", tar)
+    shutil.rmtree(tmp, ignore_errors=True)
+    with open(tar, "rb") as f:
+        empreinte = hashlib.sha256(f.read()).hexdigest()[:16]
+    with open(os.path.join(racine, "collection.json"), "w", encoding="utf-8") as f:
+        json.dump({"version": 1, "apercus_empreinte": empreinte, "sections": sections}, f, ensure_ascii=False, indent=1)
+    n = sum(len(s["fonds"]) for s in sections)
+    print("%d sections, %d fonds ; apercus.tar : %.1f Mo" % (len(sections), n, os.path.getsize(tar) / 1e6))
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    try:
+        if cmd == "catalogue":
+            dire(**vue(catalogue("--frais" in sys.argv)))
+        elif cmd == "obtenir" and len(sys.argv) > 2:
+            obtenir(sys.argv[2])
+        elif cmd == "nettoyer":
+            nettoyer(sys.argv[2] if len(sys.argv) > 2 else "")
+        elif cmd == "ecran":
+            print("%d %d" % ecran())
+        elif cmd == "fabriquer" and len(sys.argv) > 2:
+            fabriquer(sys.argv[2])
+        else:
+            print(__doc__)
+            sys.exit(2)
+    except Exception as e:  # noqa: BLE001 — l'interface veut un message, pas une trace
+        msg = str(e)
+        if isinstance(e, urllib.error.HTTPError):
+            msg = {401: "le jeton est refusé (expiré ?)",
+                   404: "dépôt ou fichier introuvable (dépôt privé : le jeton doit y avoir accès)"}.get(
+                e.code, "erreur du serveur (HTTP %d)" % e.code)
+        elif isinstance(e, urllib.error.URLError):
+            msg = "pas de connexion"
+        try:
+            dire(ok=False, erreur=msg)
+        except BrokenPipeError:      # plus personne n'écoute (Réglages fermé)
+            pass
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

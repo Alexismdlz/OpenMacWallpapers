@@ -1,0 +1,26 @@
+# À copier dans le dépôt des fonds d'écran : .github/workflows/catalogue.yml
+# (avec bin/openmac-fonds d'OpenMac copié en .outils/openmac-fonds).
+# À chaque envoi d'images, refabrique collection.json et apercus.tar, et les enregistre dans le dépôt.
+name: Catalogue des fonds
+on:
+  push:
+    paths-ignore: ["collection.json", "apercus.tar"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  catalogue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - run: python3 .outils/openmac-fonds fabriquer .
+      - name: Enregistrer le catalogue s'il a changé
+        run: |
+          git config user.name "catalogue-fonds"
+          git config user.email "actions@users.noreply.github.com"
+          git add collection.json apercus.tar
+          git diff --cached --quiet || { git commit -m "Catalogue et aperçus"; git push; }

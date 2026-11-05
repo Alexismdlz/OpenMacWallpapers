@@ -1,0 +1,612 @@
+{
+ "version": 1,
+ "apercus_empreinte": "82ec140acaa4d83a",
+ "sections": [
+  {
+   "titre": "macOS Tahoe",
+   "fonds": [
+    {
+     "id": "macos-tahoe-tahoe",
+     "nom": "Tahoe",
+     "variantes": {
+      "clair": {
+       "apercu": "macos-tahoe-tahoe.jpg",
+       "sources": [
+        {
+         "f": "01 macOS Tahoe/Tahoe-Light.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 8593271
+        }
+       ]
+      },
+      "sombre": {
+       "apercu": "macos-tahoe-tahoe-sombre.jpg",
+       "sources": [
+        {
+         "f": "01 macOS Tahoe/Tahoe-Dark.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 8082071
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "macos-tahoe-tahoe-beach",
+     "nom": "Tahoe Beach",
+     "variantes": {
+      "sombre": {
+       "apercu": "macos-tahoe-tahoe-beach-sombre.jpg",
+       "sources": [
+        {
+         "f": "01 macOS Tahoe/Tahoe Beach-Dark.png",
+         "w": 6016,
+         "h": 3384,
+         "o": 21663793
+        }
+       ]
+      },
+      "clair": {
+       "apercu": "macos-tahoe-tahoe-beach.jpg",
+       "sources": [
+        {
+         "f": "01 macOS Tahoe/Tahoe Beach-Light.png",
+         "w": 6016,
+         "h": 3384,
+         "o": 24776744
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "titre": "macOS Sequoia",
+   "fonds": [
+    {
+     "id": "macos-sequoia-sequoia",
+     "nom": "Sequoia",
+     "variantes": {
+      "clair": {
+       "apercu": "macos-sequoia-sequoia.jpg",
+       "sources": [
+        {
+         "f": "02 macOS Sequoia/Sequoia-Light.png",
+         "w": 6400,
+         "h": 3552,
+         "o": 16772308
+        }
+       ]
+      },
+      "sombre": {
+       "apercu": "macos-sequoia-sequoia-sombre.jpg",
+       "sources": [
+        {
+         "f": "02 macOS Sequoia/Sequoia-Dark.png",
+         "w": 6400,
+         "h": 3552,
+         "o": 17132876
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "macos-sequoia-sequoia-forest",
+     "nom": "Sequoia Forest",
+     "variantes": {
+      "unique": {
+       "apercu": "macos-sequoia-sequoia-forest.jpg",
+       "sources": [
+        {
+         "f": "02 macOS Sequoia/Sequoia Forest.png",
+         "w": 3840,
+         "h": 2160,
+         "o": 13535559
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "titre": "macOS Sonoma",
+   "fonds": [
+    {
+     "id": "macos-sonoma-sonoma",
+     "nom": "Sonoma",
+     "variantes": {
+      "sombre": {
+       "apercu": "macos-sonoma-sonoma-sombre.jpg",
+       "sources": [
+        {
+         "f": "03 macOS Sonoma/Sonoma-Dark.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 2245208
+        }
+       ]
+      },
+      "clair": {
+       "apercu": "macos-sonoma-sonoma.jpg",
+       "sources": [
+        {
+         "f": "03 macOS Sonoma/Sonoma-Light.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 2746049
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "macos-sonoma-sonoma-hill",
+     "nom": "Sonoma Hill",
+     "variantes": {
+      "unique": {
+       "apercu": "macos-sonoma-sonoma-hill.jpg",
+       "sources": [
+        {
+         "f": "03 macOS Sonoma/Sonoma Hill.png",
+         "w": 3840,
+         "h": 2160,
+         "o": 10985152
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "titre": "macOS Ventura",
+   "fonds": [
+    {
+     "id": "macos-ventura-ventura",
+     "nom": "Ventura",
+     "variantes": {
+      "sombre": {
+       "apercu": "macos-ventura-ventura-sombre.jpg",
+       "sources": [
+        {
+         "f": "04 macOS Ventura/Ventura-Dark.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 3732164
+        }
+       ]
+      },
+      "clair": {
+       "apercu": "macos-ventura-ventura.jpg",
+       "sources": [
+        {
+         "f": "04 macOS Ventura/Ventura-Light.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 5867436
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "titre": "macOS Monterey",
+   "fonds": [
+    {
+     "id": "macos-monterey-monterey",
+     "nom": "Monterey",
+     "variantes": {
+      "sombre": {
+       "apercu": "macos-monterey-monterey-sombre.jpg",
+       "sources": [
+        {
+         "f": "05 macOS Monterey/Monterey-Dark.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 22084750
+        }
+       ]
+      },
+      "clair": {
+       "apercu": "macos-monterey-monterey.jpg",
+       "sources": [
+        {
+         "f": "05 macOS Monterey/Monterey-Light.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 17083537
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "titre": "macOS Big Sur",
+   "fonds": [
+    {
+     "id": "macos-big-sur-big-sur",
+     "nom": "Big Sur",
+     "variantes": {
+      "sombre": {
+       "apercu": "macos-big-sur-big-sur-sombre.jpg",
+       "sources": [
+        {
+         "f": "06 macOS Big Sur/Big Sur-Dark.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 8402997
+        }
+       ]
+      },
+      "clair": {
+       "apercu": "macos-big-sur-big-sur.jpg",
+       "sources": [
+        {
+         "f": "06 macOS Big Sur/Big Sur-Light.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 4165658
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "macos-big-sur-big-sur-beach",
+     "nom": "Big Sur Beach",
+     "variantes": {
+      "clair": {
+       "apercu": "macos-big-sur-big-sur-beach.jpg",
+       "sources": [
+        {
+         "f": "06 macOS Big Sur/Big Sur Beach-Light.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 10891689
+        }
+       ]
+      },
+      "sombre": {
+       "apercu": "macos-big-sur-big-sur-beach-sombre.jpg",
+       "sources": [
+        {
+         "f": "06 macOS Big Sur/Big Sur Beach-Dark.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 5880579
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "titre": "macOS Catalina",
+   "fonds": [
+    {
+     "id": "macos-catalina-catalina",
+     "nom": "Catalina",
+     "variantes": {
+      "sombre": {
+       "apercu": "macos-catalina-catalina-sombre.jpg",
+       "sources": [
+        {
+         "f": "07 macOS Catalina/Catalina-Dark.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 35839026
+        }
+       ]
+      },
+      "clair": {
+       "apercu": "macos-catalina-catalina.jpg",
+       "sources": [
+        {
+         "f": "07 macOS Catalina/Catalina-Light.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 31740259
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "titre": "macOS Mojave",
+   "fonds": [
+    {
+     "id": "macos-mojave-mojave",
+     "nom": "Mojave",
+     "variantes": {
+      "clair": {
+       "apercu": "macos-mojave-mojave.jpg",
+       "sources": [
+        {
+         "f": "08 macOS Mojave/Mojave-Light.jpg",
+         "w": 6016,
+         "h": 3384,
+         "o": 17611901
+        }
+       ]
+      },
+      "sombre": {
+       "apercu": "macos-mojave-mojave-sombre.jpg",
+       "sources": [
+        {
+         "f": "08 macOS Mojave/Mojave-Dark.jpg",
+         "w": 6016,
+         "h": 3384,
+         "o": 17235975
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "titre": "iMac",
+   "fonds": [
+    {
+     "id": "imac-imac-blue",
+     "nom": "iMac Blue",
+     "variantes": {
+      "sombre": {
+       "apercu": "imac-imac-blue-sombre.jpg",
+       "sources": [
+        {
+         "f": "10 iMac/iMac Blue-Dark.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 866185
+        }
+       ]
+      },
+      "clair": {
+       "apercu": "imac-imac-blue.jpg",
+       "sources": [
+        {
+         "f": "10 iMac/iMac Blue-Light.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 791557
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "imac-imac-green",
+     "nom": "iMac Green",
+     "variantes": {
+      "unique": {
+       "apercu": "imac-imac-green.jpg",
+       "sources": [
+        {
+         "f": "10 iMac/iMac Green.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 572056
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "imac-imac-white",
+     "nom": "iMac White",
+     "variantes": {
+      "unique": {
+       "apercu": "imac-imac-white.jpg",
+       "sources": [
+        {
+         "f": "10 iMac/iMac White.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 574662
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "imac-imac-yellow",
+     "nom": "iMac Yellow",
+     "variantes": {
+      "unique": {
+       "apercu": "imac-imac-yellow.jpg",
+       "sources": [
+        {
+         "f": "10 iMac/iMac Yellow.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 814153
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "titre": "MacBook Air",
+   "fonds": [
+    {
+     "id": "macbook-air-macbook-air-blue",
+     "nom": "MacBook Air Blue",
+     "variantes": {
+      "unique": {
+       "apercu": "macbook-air-macbook-air-blue.jpg",
+       "sources": [
+        {
+         "f": "11 MacBook Air/MacBook Air Blue.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 2261457
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "macbook-air-macbook-air-purple",
+     "nom": "MacBook Air Purple",
+     "variantes": {
+      "unique": {
+       "apercu": "macbook-air-macbook-air-purple.jpg",
+       "sources": [
+        {
+         "f": "11 MacBook Air/MacBook Air Purple.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 2907233
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "macbook-air-macbook-air-sky-blue",
+     "nom": "MacBook Air Sky Blue",
+     "variantes": {
+      "unique": {
+       "apercu": "macbook-air-macbook-air-sky-blue.jpg",
+       "sources": [
+        {
+         "f": "11 MacBook Air/MacBook Air Sky Blue.jpg",
+         "w": 2560,
+         "h": 2560,
+         "o": 544501
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "macbook-air-macbook-air-yellow",
+     "nom": "MacBook Air Yellow",
+     "variantes": {
+      "unique": {
+       "apercu": "macbook-air-macbook-air-yellow.jpg",
+       "sources": [
+        {
+         "f": "11 MacBook Air/MacBook Air Yellow.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 2298158
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "titre": "MacBook Pro",
+   "fonds": [
+    {
+     "id": "macbook-pro-macbook-pro-black",
+     "nom": "MacBook Pro Black",
+     "variantes": {
+      "unique": {
+       "apercu": "macbook-pro-macbook-pro-black.jpg",
+       "sources": [
+        {
+         "f": "12 MacBook Pro/MacBook Pro Black.png",
+         "w": 7164,
+         "h": 4628,
+         "o": 11070575
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "macbook-pro-macbook-pro-blue",
+     "nom": "MacBook Pro Blue",
+     "variantes": {
+      "sombre": {
+       "apercu": "macbook-pro-macbook-pro-blue-sombre.jpg",
+       "sources": [
+        {
+         "f": "12 MacBook Pro/MacBook Pro Blue-Dark.jpg",
+         "w": 6016,
+         "h": 5468,
+         "o": 1558058
+        }
+       ]
+      },
+      "clair": {
+       "apercu": "macbook-pro-macbook-pro-blue.jpg",
+       "sources": [
+        {
+         "f": "12 MacBook Pro/MacBook Pro Blue-Light.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 1084190
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "macbook-pro-macbook-pro-purple",
+     "nom": "MacBook Pro Purple",
+     "variantes": {
+      "unique": {
+       "apercu": "macbook-pro-macbook-pro-purple.jpg",
+       "sources": [
+        {
+         "f": "12 MacBook Pro/MacBook Pro Purple.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 1096415
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "macbook-pro-macbook-pro-red",
+     "nom": "MacBook Pro Red",
+     "variantes": {
+      "sombre": {
+       "apercu": "macbook-pro-macbook-pro-red-sombre.jpg",
+       "sources": [
+        {
+         "f": "12 MacBook Pro/MacBook Pro Red-Dark.jpg",
+         "w": 6016,
+         "h": 6016,
+         "o": 1983948
+        }
+       ]
+      },
+      "clair": {
+       "apercu": "macbook-pro-macbook-pro-red.jpg",
+       "sources": [
+        {
+         "f": "12 MacBook Pro/MacBook Pro Red-Light.jpg",
+         "w": 2560,
+         "h": 2560,
+         "o": 195190
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
