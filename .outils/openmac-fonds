@@ -9,20 +9,25 @@ Côté machine :
                                             {"p": 0.42, "msg": "12 Mo sur 30"}   progression
                                             {"fait": true, "chemin": "…"}       fini : le fichier à appliquer
                                             {"ok": false, "erreur": "…"}         échec
-    openmac-fonds nettoyer CHEMIN       supprime les fonds de la collection téléchargés, sauf celui qui contient
-                                        CHEMIN (le fond affiché) : un seul fond de la collection reste sur le disque
+    openmac-fonds supprimer ID [CHEMIN] supprime le fond ID téléchargé (Réglages : la petite croix) ; refusé s'il
+                                        contient CHEMIN (le fond affiché)
+    openmac-fonds nettoyer CHEMIN       supprime tous les fonds téléchargés sauf celui qui contient CHEMIN
     openmac-fonds ecran                 la définition retenue (le plus grand écran branché)
 
 Côté dépôt des fonds :
     openmac-fonds fabriquer DOSSIER     dans une copie du dépôt : écrit collection.json et apercus.tar à sa racine
 
-Le dépôt (par défaut Alexismdlz/openmac-fonds, ou {"depot": "compte/nom", "branche": "main"} dans
+Le dépôt (par défaut Alexismdlz/OpenMacWallpapers, ou {"depot": "compte/nom", "branche": "main"} dans
 ~/.config/openmac/fonds.json) est rangé ainsi :
     « 01 macOS Tahoe/Tahoe-Light.png »    un dossier = une section ; le nombre devant fixe l'ordre et n'est pas affiché
     « …-Light / -Dark » (« -Day / -Night ») une paire clair / sombre (Automatique, Clair, Sombre, Selon l'heure)
     « …-5K / -6K »                         plusieurs définitions du même fond : la machine prend la plus petite
                                            qui couvre son écran
+    « .inclus » dans un dossier            ses fonds sont livrés avec OpenMacOS (/usr/share/backgrounds/openmac, nommés
+                                           « Nom-Light.jpg » / « Nom-Dark.jpg ») : rien à télécharger, pas de croix
 Un dépôt privé se lit avec le jeton des mises à jour (~/.config/openmac/jeton-maj), qui doit aussi y avoir accès.
+Sans connexion et sans cache, une copie du catalogue et des aperçus livrée avec OpenMac (MacSettings/collection) sert :
+les vignettes s'affichent toujours ; la connexion n'est nécessaire que pour télécharger un fond.
 Chaque fond va dans ~/.local/share/openmac/fonds/ID/, nommé « Nom-Light.jpg » / « Nom-Dark.jpg » pour que la barre
 reconnaisse la paire.
 """
@@ -31,6 +36,10 @@ import urllib.error, urllib.parse, urllib.request
 
 HOME = os.path.expanduser("~")
 FONDS = os.path.join(HOME, ".local/share/openmac/fonds")
+SYSTEME = "/usr/share/backgrounds/openmac"                       # les fonds livrés avec OpenMacOS
+# la copie du catalogue et des aperçus livrée avec OpenMac (hors ligne, avant le premier cache)
+SECOURS = [os.path.join(HOME, ".config/quickshell/MacSettings/collection"), "/usr/share/openmac/MacSettings/collection",
+           os.path.join(os.path.dirname(os.path.realpath(__file__)), "../MacSettings/collection")]
 CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.join(HOME, ".cache"), "openmac/fonds")
 API = os.environ.get("OPENMAC_FONDS_API", "https://api.github.com")      # autre adresse : essais sans Internet
 UA = "OpenMac-Fonds/1.0"
@@ -46,7 +55,7 @@ def dire(**o):
 
 # ═════════════ le dépôt et le jeton ═════════════
 def reglage_fonds():
-    d = {"depot": "Alexismdlz/openmac-fonds", "branche": "main"}
+    d = {"depot": "Alexismdlz/OpenMacWallpapers", "branche": "main"}
     try:
         with open(os.path.join(HOME, ".config/openmac/fonds.json")) as f:
             d.update({k: v for k, v in json.load(f).items() if k in d and v})
@@ -111,12 +120,27 @@ def catalogue(frais=False):
                 json.dump(cat, f, ensure_ascii=False)
             os.replace(fc + ".tmp", fc)
         except Exception:
-            if not os.path.isfile(fc):
-                raise
-            with open(fc, encoding="utf-8") as f:              # hors ligne : la dernière copie
-                cat = json.load(f)
+            if os.path.isfile(fc):
+                with open(fc, encoding="utf-8") as f:          # hors ligne : la dernière copie
+                    cat = json.load(f)
+            else:
+                cat = secours()                                # hors ligne, jamais connecté : la copie d'OpenMac
+                if cat is None:
+                    raise
     apercus(cat)
     return cat
+
+
+def secours():
+    """Le catalogue livré avec OpenMac (et le chemin de son archive d'aperçus), ou None."""
+    for d in SECOURS:
+        c = os.path.join(d, "collection.json")
+        if os.path.isfile(c) and os.path.isfile(os.path.join(d, "apercus.tar")):
+            with open(c, encoding="utf-8") as f:
+                cat = json.load(f)
+            cat["_tar_local"] = os.path.join(d, "apercus.tar")
+            return cat
+    return None
 
 
 def apercus(cat):
@@ -130,12 +154,20 @@ def apercus(cat):
     except OSError:
         pass
     try:
-        with ouvrir("apercus.tar", 60) as r:
-            brut = r.read()
+        if cat.get("_tar_local"):
+            with open(cat["_tar_local"], "rb") as f:
+                brut = f.read()
+        else:
+            with ouvrir("apercus.tar", 60) as r:
+                brut = r.read()
     except Exception:
         if os.path.isdir(d):
             return                                                 # hors ligne : les anciens aperçus
-        raise
+        sec = secours()                                            # sinon ceux livrés avec OpenMac
+        if sec is None:
+            raise
+        with open(sec["_tar_local"], "rb") as f:
+            brut = f.read()
     neuf = d + ".neuf"
     shutil.rmtree(neuf, ignore_errors=True)
     os.makedirs(neuf)
@@ -157,6 +189,7 @@ def vue(cat):
             v = fd["variantes"]
             premier = v.get("clair") or v.get("unique") or next(iter(v.values()))
             fonds.append({"id": fd["id"], "nom": fd["nom"], "paire": "clair" in v and "sombre" in v,
+                          "inclus": bool(inclus(fd)), "present": bool(inclus(fd)) or os.path.isdir(os.path.join(FONDS, fd["id"])),
                           "apercu": os.path.join(d, premier["apercu"]),
                           "apercuSombre": os.path.join(d, v["sombre"]["apercu"]) if "sombre" in v else ""})
         out.append({"titre": sec["titre"], "fonds": fonds})
@@ -199,6 +232,14 @@ def trouver(cat, fid):
     raise RuntimeError("ce fond n'est plus dans la collection")
 
 
+def inclus(fd):
+    """Les chemins locaux d'un fond livré avec OpenMacOS (toutes ses variantes présentes), sinon {}."""
+    if not fd.get("inclus"):
+        return {}
+    ch = {v: os.path.join(SYSTEME, nom_fichier(fd, v)) for v in fd["variantes"]}
+    return ch if all(os.path.isfile(p) for p in ch.values()) else {}
+
+
 def nom_fichier(fd, v):
     n = re.sub(r"-+", "-", "".join(c if c.isalnum() else "-" for c in fd["nom"])).strip("-") or "Fond"
     return n + {"clair": "-Light", "sombre": "-Dark"}.get(v, "") + ".jpg"
@@ -210,8 +251,8 @@ def obtenir(fid):
     W, H = ecran()
     dest = os.path.join(FONDS, fid)
     ordre = [v for v in ("clair", "unique", "sombre") if v in fd["variantes"]]
-    finaux = {v: os.path.join(dest, nom_fichier(fd, v)) for v in ordre}
-    if all(os.path.isfile(p) for p in finaux.values()):           # déjà là : rien à télécharger
+    finaux = inclus(fd) or {v: os.path.join(dest, nom_fichier(fd, v)) for v in ordre}
+    if all(os.path.isfile(p) for p in finaux.values()):           # livré avec OpenMacOS, ou déjà là : rien à télécharger
         dire(fait=True, chemin=finaux[ordre[0]], chemins=list(finaux.values()))
         return
     a_faire = [(v, choisir(fd["variantes"][v]["sources"], W, H)) for v in ordre]
@@ -257,6 +298,19 @@ def mettre_a_lechelle(src, dst, W, H):
             im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
         im.save(dst + ".tmp", "JPEG", quality=92, optimize=True, progressive=True)
     os.replace(dst + ".tmp", dst)
+
+
+def supprimer(fid, actuel=""):
+    """Supprime un fond téléchargé (la croix de Réglages), jamais celui qui est affiché."""
+    p = os.path.join(FONDS, os.path.basename(fid))
+    if not fid or not os.path.isdir(p):
+        dire(ok=True)
+        return
+    if actuel and (os.path.realpath(actuel) + "/").startswith(os.path.realpath(p) + "/"):
+        dire(ok=False, erreur="ce fond est affiché : choisis-en un autre avant de le supprimer")
+        return
+    shutil.rmtree(p, ignore_errors=True)
+    dire(ok=True)
 
 
 def nettoyer(actuel):
@@ -320,12 +374,15 @@ def fabriquer(racine):
                 fonds[nom]["variantes"].setdefault(v, []).append(
                     {"f": rel.replace(os.sep, "/"), "w": w, "h": h, "o": os.path.getsize(os.path.join(racine, rel))})
         sec = {"titre": titre, "fonds": []}
+        livre = os.path.exists(os.path.join(racine, dossier, ".inclus"))     # livrés avec OpenMacOS
         for nom in sorted(ordre, key=cle_naturelle):
             vs = fonds[nom]["variantes"]
             if "unique" not in vs and len(vs) == 1:        # « -Light » sans « -Dark » : un fond simple
                 vs = {"unique": next(iter(vs.values()))}
             fid = slug(titre + "-" + nom)
             item = {"id": fid, "nom": nom, "variantes": {}}
+            if livre:
+                item["inclus"] = True
             for v, srcs in vs.items():
                 srcs.sort(key=lambda s: s["w"] * s["h"])
                 ap = fid + ("-sombre" if v == "sombre" else "") + ".jpg"
@@ -363,6 +420,8 @@ def main():
             dire(**vue(catalogue("--frais" in sys.argv)))
         elif cmd == "obtenir" and len(sys.argv) > 2:
             obtenir(sys.argv[2])
+        elif cmd == "supprimer" and len(sys.argv) > 2:
+            supprimer(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "")
         elif cmd == "nettoyer":
             nettoyer(sys.argv[2] if len(sys.argv) > 2 else "")
         elif cmd == "ecran":

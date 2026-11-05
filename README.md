@@ -43,9 +43,10 @@ Ou automatiquement à chaque envoi, avec l'action GitHub : copier `catalogue.yml
 Recommandé (les images d'Apple n'ont pas à être publiques). OpenMac le lit avec le jeton des mises à jour
 (`~/.config/openmac/jeton-maj`) : ajouter ce dépôt au jeton, permission **Contents : lecture seule**.
 
-## Ce qui n'est pas ici
+## Les fonds livrés avec OpenMacOS
 
-Les fonds livrés avec OpenMac (Golden Gate et Golden Gate Bridge, en clair et en sombre) sont dans le dépôt d'OpenMac
-(`system/backgrounds/openmac`), installés sur chaque poste : ils n'ont pas à être téléchargés.
+Un fichier `.inclus` dans un dossier (ici `00 OpenMacOS 27`) : ses fonds sont aussi livrés avec OpenMac
+(`system/backgrounds/openmac` du dépôt OpenMac, en JPEG, nommés « Golden-Gate-Light.jpg »…). La collection les montre,
+mais ne les télécharge pas et ne propose pas de les supprimer.
 
 Les images sont la propriété d'Apple : dépôt privé, usage personnel.
